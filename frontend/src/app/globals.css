@@ -1,0 +1,432 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Design tokens
+   Salon websites are themed at runtime from the owner's brand settings: the
+   site layout sets --brand-* variables, utilities below read them.
+   --------------------------------------------------------------------------- */
+@theme inline {
+  --color-ink: var(--brand-text);
+  --color-canvas: var(--brand-bg);
+  --color-surface: var(--brand-surface);
+  --color-accent: var(--brand-accent);
+  --color-primary: var(--brand-primary);
+  --color-muted: color-mix(in oklab, var(--brand-text) 60%, var(--brand-bg));
+  --color-faint: color-mix(in oklab, var(--brand-text) 38%, var(--brand-bg));
+  --color-line: color-mix(in oklab, var(--brand-text) 13%, var(--brand-bg));
+  --color-accent-soft: color-mix(in oklab, var(--brand-accent) 14%, var(--brand-bg));
+  --color-on-primary: var(--brand-on-primary);
+  --color-tint: color-mix(in oklab, var(--brand-text) 6%, transparent);
+  --color-tint-strong: color-mix(in oklab, var(--brand-text) 11%, transparent);
+  --color-danger: color-mix(in oklab, #c8452f 72%, var(--brand-text));
+  --color-danger-soft: color-mix(in oklab, #c8452f 16%, transparent);
+  --color-success: color-mix(in oklab, #2f9460 70%, var(--brand-text));
+  --color-success-soft: color-mix(in oklab, #2f9460 16%, transparent);
+  --color-warning: color-mix(in oklab, #c08a2a 72%, var(--brand-text));
+  --color-warning-soft: color-mix(in oklab, #c08a2a 16%, transparent);
+
+  --font-display: var(--font-display-stack);
+  --font-body: var(--font-body-stack);
+
+  /* Admin dashboard palette (light/dark via data-theme) */
+  --color-a-bg: var(--a-bg);
+  --color-a-panel: var(--a-panel);
+  --color-a-raised: var(--a-raised);
+  --color-a-line: var(--a-line);
+  --color-a-line-strong: var(--a-line-strong);
+  --color-a-text: var(--a-text);
+  --color-a-muted: var(--a-muted);
+  --color-a-faint: var(--a-faint);
+  --color-a-accent: var(--a-accent);
+  --color-a-accent-soft: var(--a-accent-soft);
+  --color-a-on-accent: var(--a-on-accent);
+  --color-a-hover: var(--a-hover);
+  --color-a-danger: var(--a-danger);
+  --color-a-danger-soft: var(--a-danger-soft);
+  --color-a-success: var(--a-success);
+  --color-a-success-soft: var(--a-success-soft);
+  --color-a-warning: var(--a-warning);
+  --color-a-warning-soft: var(--a-warning-soft);
+  --color-a-info: var(--a-info);
+  --color-a-info-soft: var(--a-info-soft);
+}
+
+@theme {
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 0.5s var(--ease-luxe) both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+:root {
+  /* Defaults — overridden per salon */
+  --brand-primary: #1e1a17;
+  --brand-accent: #a8845b;
+  --brand-bg: #f7f3ee;
+  --brand-surface: #eee6db;
+  --brand-text: #1e1a17;
+  --brand-on-primary: #ffffff;
+  --brand-radius: 0px;
+  --font-display-stack: var(--f-cormorant), var(--f-noto-serif-ka), Georgia, serif;
+  --font-body-stack: var(--f-manrope), var(--f-noto-sans-ka), system-ui, sans-serif;
+}
+
+/* Typography presets chosen by the salon owner. Each stack ends with a
+   Georgian family so ქართული text renders beautifully in every preset. */
+.preset-classic {
+  --font-display-stack: var(--f-cormorant), var(--f-noto-serif-ka), Georgia, serif;
+  --font-body-stack: var(--f-manrope), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+  --display-scale: 1.08;
+}
+.preset-modern {
+  --font-display-stack: var(--f-jost), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --font-body-stack: var(--f-jost), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.025em;
+  --display-scale: 0.92;
+}
+.preset-editorial {
+  --font-display-stack: var(--f-playfair), var(--f-noto-serif-ka), Georgia, serif;
+  --font-body-stack: var(--f-inter), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.02em;
+  --display-scale: 0.94;
+}
+.preset-soft {
+  --font-display-stack: var(--f-prata), var(--f-noto-serif-ka), Georgia, serif;
+  --font-body-stack: var(--f-montserrat), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.01em;
+  --display-scale: 0.9;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.site-root {
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  font-family: var(--font-body-stack);
+  font-feature-settings: "kern", "liga";
+}
+
+.font-display {
+  font-family: var(--font-display-stack);
+  font-weight: var(--display-weight, 400);
+  letter-spacing: var(--display-tracking, -0.01em);
+}
+
+/* Fluid display sizes */
+.text-display-xl { font-size: calc(clamp(2.75rem, 6.4vw, 6.25rem) * var(--display-scale, 1)); line-height: 0.98; }
+.text-display-lg { font-size: calc(clamp(2.25rem, 4.6vw, 4.25rem) * var(--display-scale, 1)); line-height: 1.04; }
+.text-display-md { font-size: calc(clamp(1.85rem, 3.2vw, 3rem) * var(--display-scale, 1)); line-height: 1.08; }
+.text-display-sm { font-size: calc(clamp(1.45rem, 2.1vw, 2rem) * var(--display-scale, 1)); line-height: 1.15; }
+
+/* Georgian words are long and the script is taller: scale display type down a
+   little, loosen leading, and never
+   force uppercase (which would switch to Mtavruli). */
+:lang(ka) .text-display-xl { font-size: calc(clamp(1.8rem, 5.4vw, 5rem) * var(--display-scale, 1)); line-height: 1.16; }
+:lang(ka) .text-display-lg { font-size: calc(clamp(1.65rem, 4vw, 3.6rem) * var(--display-scale, 1)); line-height: 1.18; }
+:lang(ka) .text-display-md { font-size: calc(clamp(1.5rem, 3vw, 2.8rem) * var(--display-scale, 1)); }
+/* Never let a long word overflow its container on narrow screens. */
+.text-display-xl, .text-display-lg, .text-display-md, .text-display-sm { overflow-wrap: break-word; }
+:lang(ka) .text-display-md,
+:lang(ka) .text-display-sm { line-height: 1.24; }
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+:lang(ka) .eyebrow { text-transform: none; letter-spacing: 0.06em; font-size: 0.8rem; }
+:lang(ka) .uppercase-latin { text-transform: none; letter-spacing: 0.04em; }
+
+.rounded-brand { border-radius: var(--brand-radius); } /* legacy */
+
+/* Accessible focus ring everywhere */
+:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 3px;
+}
+.admin-root :focus-visible { outline-color: var(--a-accent); }
+
+/* Editorial underline link */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.45s var(--ease-luxe);
+}
+.link-underline:hover, .link-underline:focus-visible { background-size: 100% 1px; }
+
+.img-cover { width: 100%; height: 100%; object-fit: cover; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Cinematic luxury material system
+   Every surface is derived from the salon's own colours, so the same design
+   renders as "dark luxury" (dark background) or "light luxury" (light one).
+   --------------------------------------------------------------------------- */
+@layer components {
+  /* Smoked glass panels (theme-aware). */
+  .glass,
+  .glass-strong,
+  .glass-dark {
+    position: relative;
+    isolation: isolate;
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+  }
+  .glass {
+    background:
+      linear-gradient(155deg, color-mix(in oklab, var(--brand-text) 9%, transparent), color-mix(in oklab, var(--brand-text) 2%, transparent) 55%),
+      color-mix(in oklab, var(--brand-surface) 72%, transparent);
+    box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.55);
+  }
+  .glass-strong {
+    background: color-mix(in oklab, var(--brand-bg) 82%, transparent);
+    box-shadow: 0 20px 60px -30px rgb(0 0 0 / 0.6);
+  }
+  .glass-dark {
+    color: #fff;
+    background: linear-gradient(155deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 55%), rgb(10 8 7 / 0.38);
+    box-shadow: 0 30px 70px -30px rgb(0 0 0 / 0.7);
+  }
+  .glass::before,
+  .glass-strong::before,
+  .glass-dark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(135deg, color-mix(in oklab, var(--brand-accent) 70%, transparent), color-mix(in oklab, var(--brand-text) 10%, transparent) 30%, transparent 55%, color-mix(in oklab, var(--brand-accent) 35%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .glass-dark::before {
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.08) 30%, transparent 55%, rgb(255 255 255 / 0.25));
+  }
+  .glass::after,
+  .glass-strong::after,
+  .glass-dark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(480px circle at var(--mx, 15%) var(--my, -25%), color-mix(in oklab, var(--brand-accent) 22%, transparent), transparent 60%);
+    opacity: 0.6;
+    transition: opacity 0.5s var(--ease-luxe);
+  }
+  .glass:hover::after, .glass-dark:hover::after { opacity: 1; }
+
+  .glass-lift { transition: transform 0.6s var(--ease-luxe); }
+  .glass-lift:hover { transform: translateY(-4px); }
+
+  /* Gold */
+  .gold-text {
+    background: linear-gradient(100deg, var(--gold-1) 0%, var(--gold-2) 35%, var(--gold-3) 55%, var(--gold-1) 80%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .gold-shimmer { animation: shimmer 6s linear infinite; }
+  .outline-text {
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--brand-accent) 55%, transparent);
+  }
+  .hairline { border-color: var(--color-line); }
+
+  /* Buttons */
+  .pill-primary {
+    background: linear-gradient(120deg, var(--gold-2), var(--brand-primary) 50%, var(--gold-3));
+    color: var(--brand-on-primary);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 14px 40px -16px color-mix(in oklab, var(--brand-primary) 80%, transparent);
+    transition: filter 0.3s, transform 0.4s var(--ease-luxe);
+  }
+  .pill-primary:hover { filter: brightness(1.08); }
+  .pill-outline {
+    border: 1px solid color-mix(in oklab, var(--brand-accent) 60%, transparent);
+    color: var(--brand-text);
+    transition: background-color 0.4s, color 0.4s, border-color 0.4s;
+  }
+  .pill-outline:hover { background: var(--brand-accent); color: var(--brand-on-primary); border-color: var(--brand-accent); }
+  .pill-light { background: #fff; color: #16130f; }
+}
+
+.site-root {
+  --gold-1: color-mix(in oklab, var(--brand-accent) 85%, #000);
+  --gold-2: color-mix(in oklab, var(--brand-accent) 55%, #fff);
+  --gold-3: var(--brand-accent);
+  --orb-1: color-mix(in oklab, var(--brand-accent) 70%, transparent);
+  --orb-2: color-mix(in oklab, var(--brand-accent) 45%, #7a2e2e);
+  --orb-3: color-mix(in oklab, var(--brand-surface) 60%, var(--brand-accent));
+}
+
+@keyframes shimmer {
+  from { background-position: 0% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Ambient glow behind the content (very subtle on dark themes). */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ambient > span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(120px);
+  opacity: 0.14;
+  will-change: transform;
+  animation: drift 30s ease-in-out infinite alternate;
+}
+.ambient > span:nth-child(1) { width: 50vmax; height: 50vmax; left: -15vmax; top: -20vmax; background: var(--orb-1); }
+.ambient > span:nth-child(2) { width: 42vmax; height: 42vmax; right: -14vmax; top: 30vh; background: var(--orb-2); animation-duration: 36s; animation-direction: alternate-reverse; }
+.ambient > span:nth-child(3) { width: 40vmax; height: 40vmax; left: 25vw; bottom: -25vmax; background: var(--orb-3); animation-duration: 42s; }
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5vw, 4vh, 0) scale(1.08); }
+  100% { transform: translate3d(-4vw, 8vh, 0) scale(0.95); }
+}
+
+/* Film grain + vignette for a cinematic finish. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.vignette { background: radial-gradient(120% 90% at 50% 40%, transparent 40%, rgb(0 0 0 / 0.55) 100%); }
+
+/* Marquee */
+@keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+.marquee-track { animation: marquee var(--marquee-duration, 40s) linear infinite; }
+.marquee-reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+@keyframes ken-burns { from { transform: scale(1.12); } to { transform: scale(1); } }
+.ken-burns { animation: ken-burns 2.6s var(--ease-luxe) both; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 18s linear infinite; }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.float-slow { animation: float-y 7s ease-in-out infinite; }
+.float-slower { animation: float-y 9s ease-in-out infinite; animation-delay: -3s; }
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgb(52 199 89 / 0.55); }
+  70% { box-shadow: 0 0 0 8px rgb(52 199 89 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(52 199 89 / 0); }
+}
+.live-dot { animation: pulse-dot 2s infinite; }
+@keyframes scroll-line { 0% { transform: scaleY(0); transform-origin: top; } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.scroll-line { animation: scroll-line 2.4s var(--ease-luxe) infinite; }
+
+/* Gold cursor follower (pointer devices only). */
+@media (prefers-reduced-motion: reduce) {
+  .ambient > span, .ken-burns, .float-slow, .float-slower, .live-dot, .marquee-track, .spin-slow, .gold-shimmer, .scroll-line { animation: none !important; }
+}
+
+/* ---------------------------------------------------------------------------
+   Admin dashboard theme
+   --------------------------------------------------------------------------- */
+.admin-root {
+  --a-bg: #f6f5f2;
+  --a-panel: #ffffff;
+  --a-raised: #fbfaf8;
+  --a-line: #e8e4de;
+  --a-line-strong: #d6d0c7;
+  --a-text: #1d1b18;
+  --a-muted: #6b665e;
+  --a-faint: #9a948a;
+  --a-accent: #7a4f35;
+  --a-accent-soft: #f3ebe4;
+  --a-on-accent: #ffffff;
+  --a-hover: #f1eee9;
+  --a-danger: #b42318;
+  --a-danger-soft: #fdecea;
+  --a-success: #18794e;
+  --a-success-soft: #e6f4ec;
+  --a-warning: #a15c07;
+  --a-warning-soft: #fdf3e1;
+  --a-info: #2459a8;
+  --a-info-soft: #e8f0fb;
+  /* Chart tokens — validated (dataviz validator, light surface #fff) */
+  --chart-1: #c0622a;
+  --chart-2: #2a78d6;
+  --chart-wash: rgb(192 98 42 / 0.1);
+  --chart-grid: #ece8e2;
+  --chart-good: #0ca30c;
+  --chart-serious: #ec835a;
+  --chart-critical: #d03b3b;
+  background: var(--a-bg);
+  color: var(--a-text);
+  font-family: var(--f-inter), var(--f-noto-sans-ka), system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01", "tnum";
+  color-scheme: light;
+}
+.admin-root[data-theme="dark"] {
+  --a-bg: #121110;
+  --a-panel: #1a1917;
+  --a-raised: #201e1c;
+  --a-line: #2d2a27;
+  --a-line-strong: #3d3935;
+  --a-text: #f2efea;
+  --a-muted: #a8a299;
+  --a-faint: #7a756d;
+  --a-accent: #d9a882;
+  --a-accent-soft: #2e241d;
+  --a-on-accent: #1a1410;
+  --a-hover: #24221f;
+  --a-danger: #f27a6e;
+  --a-danger-soft: #3a1d1a;
+  --a-success: #5fcf98;
+  --a-success-soft: #15291f;
+  --a-warning: #e8b45a;
+  --a-warning-soft: #33270f;
+  --a-info: #84aef0;
+  --a-info-soft: #18243a;
+  /* Chart tokens — validated against the dark surface #1a1917 */
+  --chart-1: #cc6f33;
+  --chart-2: #3987e5;
+  --chart-wash: rgb(204 111 51 / 0.12);
+  --chart-grid: #2b2926;
+  color-scheme: dark;
+}
+.admin-root .tabular { font-variant-numeric: tabular-nums; }

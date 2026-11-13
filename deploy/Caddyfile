@@ -1,0 +1,44 @@
+# Production edge: automatic HTTPS for the platform domain, every salon
+# subdomain and every custom salon domain (certificates are issued on demand,
+# only for hostnames the backend confirms belong to a salon).
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		ask http://backend:8000/api/tls-check/
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	import app
+}
+
+http:// {
+	redir https://{host}{uri} permanent
+}
+
+(app) {
+	encode zstd gzip
+	request_body {
+		max_size 15MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	@backend path /api/* /django-admin/* /django-static/*
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+	handle /media/* {
+		root * /srv
+		header Cache-Control "public, max-age=2592000, immutable"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
