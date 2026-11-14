@@ -88,7 +88,7 @@ export default function SiteHeader({ overlay }: { overlay: boolean }) {
             {logo ? (
               <SmartImage asset={logo} alt={site.brand.name} sizes="220px" placeholder={false} priority className="h-9 w-auto object-contain md:h-10" />
             ) : (
-              <span className="font-display block truncate text-[1.4rem] leading-none tracking-[0.03em] md:text-[1.7rem]">{site.brand.name}</span>
+              <span className="keep-case font-display block truncate text-[1.4rem] leading-none tracking-[0.03em] md:text-[1.7rem]">{site.brand.name}</span>
             )}
           </Link>
 

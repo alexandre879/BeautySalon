@@ -103,7 +103,7 @@ export default function SiteFooter({ site, m, locale }: { site: Site; m: SiteMes
             {site.brand.logo_light || site.brand.logo ? (
               <SmartImage asset={(site.brand.logo_light || site.brand.logo)!} alt={site.brand.name} sizes="240px" placeholder={false} className="h-11 w-auto" />
             ) : (
-              <p className="font-display text-[2.2rem] leading-none tracking-[0.04em]">{site.brand.name}</p>
+              <p className="keep-case font-display text-[2.2rem] leading-none tracking-[0.04em]">{site.brand.name}</p>
             )}
             {site.brand.short_description && <p className="mt-6 max-w-sm text-[0.95rem] leading-relaxed text-muted">{site.brand.short_description}</p>}
             <SocialLinks site={site} className="mt-8" />
@@ -168,7 +168,7 @@ export default function SiteFooter({ site, m, locale }: { site: Site; m: SiteMes
       {/* Giant outlined wordmark bleeding off the bottom edge */}
       <p
         aria-hidden
-        className="outline-text font-display pointer-events-none select-none overflow-hidden whitespace-nowrap pb-6 text-center leading-[1.1] opacity-50"
+        className="keep-case outline-text font-display pointer-events-none select-none overflow-hidden whitespace-nowrap pb-6 text-center leading-[1.1] opacity-50"
         // Sized from the name length so the whole wordmark spans the page width without clipping.
         style={{ fontSize: `min(19rem, ${Math.min(17, 200 / Math.max(site.brand.name.length, 1)).toFixed(2)}vw)` }}
       >

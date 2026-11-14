@@ -246,10 +246,11 @@ class Seeder:
             )
         else:
             hero = sections["hero"]
-            hero.eyebrow = t("Saburtalo · Open daily 9–21", "საბურთალო · ყოველდღე 9–21")
-            hero.title = t("Nails & brows, without the wait", "ფრჩხილები და წარბები — ლოდინის გარეშე")
+            hero.eyebrow = t("Saburtalo · Open daily 9–21", "საბურთალო · ყოველდღე 9–21", "Сабуртало · Ежедневно 9–21")
+            hero.title = t("Nails & brows, *without the wait*", "ფრჩხილები და წარბები — *ლოდინის გარეშე*", "Ногти и брови — *без ожидания*")
             hero.subtitle = t("Express manicures, bold colour and brow lamination. Instant online confirmation.",
-                              "ექსპრეს მანიკური, თამამი ფერები და წარბების ლამინირება. მყისიერი ონლაინ დადასტურება.")
+                              "ექსპრეს მანიკური, თამამი ფერები და წარბების ლამინირება. მყისიერი ონლაინ დადასტურება.",
+                              "Экспресс-маникюр, смелые цвета и ламинирование бровей. Мгновенное онлайн-подтверждение.")
             hero.image = self.image(tenant, "nail-polish-violet")
             hero.save()
             WebsiteSection.objects.filter(tenant=tenant, kind__in=["about", "faq"]).delete()
@@ -344,7 +345,8 @@ def models_F_plus_one():
     return F("order") + 1
 
 
-def seed_demo(stdout, *, password: str, reset: bool, superadmin_email=None, superadmin_password=None) -> None:
+def seed_demo(stdout, *, password: str, reset: bool, superadmin_email=None, superadmin_password=None,
+              only: str | None = None) -> None:
     plans = {}
     for order, (code, name, price, emps, accounts) in enumerate([
         ("starter", "Starter", 49, 3, 4), ("professional", "Professional", 99, 12, 15), ("enterprise", "Enterprise", 199, None, None),
@@ -354,6 +356,8 @@ def seed_demo(stdout, *, password: str, reset: bool, superadmin_email=None, supe
             "max_staff_accounts": accounts, "sort_order": order})
 
     for spec in DEMO_TENANTS:
+        if only and spec["slug"] != only:
+            continue
         existing = Tenant.objects.filter(slug=spec["slug"]).first()
         if existing is not None:
             if not existing.is_demo:

@@ -74,6 +74,16 @@ Runs the whole stack above on a free server with a free domain. Good for demos a
      - `https://app.<domain>/en/admin`: the platform admin
      - `https://lumiere.<domain>` and `https://studio7.<domain>`: the demo salons, if chosen
 
+**Shortcut: deploy from your own computer.** Steps 4–6 can be replaced by one command run in the project folder on your computer. It updates DuckDNS (with your DuckDNS token), streams the project files over SSH (the server needs no GitHub access), and runs the setup unattended:
+
+```bash
+SERVER_IP=<public-ip> SSH_KEY=~/Downloads/ssh-key-XXXX.key DOMAIN=mysalons.duckdns.org \
+DUCKDNS_TOKEN=<token> ACME_EMAIL=<email> ADMIN_EMAIL=<email> ADMIN_PASSWORD='<password>' \
+  bash deploy/deploy-from-mac.sh
+```
+
+Run the same command again to deploy updates. It keeps the server's existing `.env` and data.
+
 Notes:
 
 - Oracle may reclaim Always Free instances that sit idle for a long time. Upgrading the account to *Pay As You Go* keeps the free resources free and stops reclamation. Set a budget alert to be safe.

@@ -8,18 +8,21 @@
 	}
 }
 
-https:// {
-	tls {
-		on_demand
-	}
-	import app
-}
-
-http:// {
-	redir https://{host}{uri} permanent
-}
-
+# Shared site configuration (snippets must be defined before they are imported).
 (app) {
+	# The platform host (e.g. app.example.com) has no public salon page: send its
+	# home page straight to the admin sign-in.
+	@platform_home {
+		host {$PLATFORM_HOSTS:app.invalid}
+		path /
+	}
+	redir @platform_home /en/admin
+	@platform_lang {
+		host {$PLATFORM_HOSTS:app.invalid}
+		path_regexp lang ^/(ka|en|ru)/?$
+	}
+	redir @platform_lang /{re.lang.1}/admin
+
 	encode zstd gzip
 	request_body {
 		max_size 15MB
@@ -41,4 +44,15 @@ http:// {
 	handle {
 		reverse_proxy frontend:3000
 	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	import app
+}
+
+http:// {
+	redir https://{host}{uri} permanent
 }

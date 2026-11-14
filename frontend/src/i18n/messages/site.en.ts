@@ -86,6 +86,8 @@ const site = {
     duration: "Duration",
     price: "Price",
     results: "Results",
+    performedBy: "Performed by",
+    aboutTreatment: "About the treatment",
   },
   specialists: {
     title: "Our specialists",
@@ -119,6 +121,7 @@ const site = {
     ongoing: "Ongoing offer",
   },
   contact: {
+    faqTitle: "Frequently asked questions",
     title: "Contact",
     intro: "We look forward to welcoming you.",
     address: "Address",
@@ -193,6 +196,9 @@ const site = {
     saveLink: "Keep this link to manage your booking:",
     copied: "Link copied",
     copyLink: "Copy link",
+    summaryTitle: "Your appointment",
+    summaryEmpty: "Choose a service to begin — your selections will appear here.",
+    questions: "Questions? Call us",
   },
   manage: {
     title: "Your booking",

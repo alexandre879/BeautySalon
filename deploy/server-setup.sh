@@ -32,6 +32,13 @@ fi
 
 # --- 2. Docker ---------------------------------------------------------------
 say "2/5  Docker"
+# A freshly created server is still running its first-boot setup and automatic
+# updates, which hold the package lock; wait for them instead of failing.
+if command -v cloud-init >/dev/null 2>&1; then $SUDO cloud-init status --wait >/dev/null 2>&1 || true; fi
+for _ in $(seq 1 60); do
+  $SUDO fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock >/dev/null 2>&1 || break
+  echo "Waiting for automatic updates to finish…"; sleep 5
+done
 if ! command -v docker >/dev/null 2>&1; then
   curl -fsSL https://get.docker.com | $SUDO sh
   $SUDO usermod -aG docker "$(id -un)" || true
@@ -61,18 +68,23 @@ rand() { python3 -c "import secrets; print(secrets.token_hex($1))"; }
 if [ -f .env ]; then
   echo ".env already exists, keeping it."
 else
-  DOMAIN=""
+  # Answers can be pre-supplied (SETUP_* variables) for a fully unattended run;
+  # anything missing is asked interactively.
+  DOMAIN="${SETUP_DOMAIN:-}"
+  ACME="${SETUP_ACME_EMAIL:-}"
+  SA_EMAIL="${SETUP_ADMIN_EMAIL:-}"
+  SA_PASS="${SETUP_ADMIN_PASSWORD:-}"
+  WANT_DEMO="${SETUP_DEMO:-}"
   while [ -z "$DOMAIN" ]; do
     read -rp "Your domain (e.g. mysalons.duckdns.org): " DOMAIN
-    DOMAIN="$(echo "$DOMAIN" | tr '[:upper:]' '[:lower:]' | sed -e 's#^https\?://##' -e 's#/.*$##' -e 's/^www\.//')"
   done
-  read -rp "Email for HTTPS certificate notices: " ACME
-  read -rp "Platform admin (superadmin) email: " SA_EMAIL
-  SA_PASS=""
+  DOMAIN="$(echo "$DOMAIN" | tr '[:upper:]' '[:lower:]' | sed -E -e 's#^https?://##' -e 's#/.*$##' -e 's/^www\.//')"
+  while [ -z "$ACME" ]; do read -rp "Email for HTTPS certificate notices: " ACME; done
+  while [ -z "$SA_EMAIL" ]; do read -rp "Platform admin (superadmin) email: " SA_EMAIL; done
   while [ "${#SA_PASS}" -lt 10 ] || [[ "$SA_PASS" == *"'"* ]]; do
     read -rsp "Platform admin password (at least 10 characters, no ' quote): " SA_PASS; echo
   done
-  read -rp "Create the two demo salons (Lumière and Studio Nº7)? [Y/n]: " WANT_DEMO
+  [ -n "$WANT_DEMO" ] || read -rp "Create the two demo salons (Lumière and Studio Nº7)? [Y/n]: " WANT_DEMO
   if [[ "${WANT_DEMO:-Y}" =~ ^[Nn] ]]; then SEED=0; DEMO_PASS=""; else SEED=1; DEMO_PASS="Demo-$(rand 6)"; fi
 
   FERNET="$(python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())")"

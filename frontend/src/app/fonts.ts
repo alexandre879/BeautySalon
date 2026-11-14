@@ -9,6 +9,7 @@ import {
   Playfair_Display,
   Prata,
 } from "next/font/google";
+import localFont from "next/font/local";
 
 // Latin + Cyrillic families. Georgian glyphs fall back to the Noto Georgian
 // families listed after them in each stack (see globals.css presets).
@@ -45,6 +46,26 @@ export const notoSerifKa = Noto_Serif_Georgian({
   preload: false,
 });
 
+// Georgian "Mtavruli" faces: the Noto Georgian fonts with every Mkhedruli letter
+// drawn as its Mtavruli capital (all letters one height). Built with fontTools by
+// remapping the cmap only (SIL OFL 1.1, see fonts/OFL.txt); text stays normal Georgian.
+export const kaCapsSans = localFont({
+  src: "./fonts/ka-caps-sans.woff2",
+  weight: "100 900",
+  variable: "--f-ka-caps-sans",
+  display: "swap",
+  preload: false,
+  declarations: [{ prop: "unicode-range", value: "U+10A0-10FF, U+1C90-1CBF, U+2D00-2D2F" }],
+});
+export const kaCapsSerif = localFont({
+  src: "./fonts/ka-caps-serif.woff2",
+  weight: "100 900",
+  variable: "--f-ka-caps-serif",
+  display: "swap",
+  preload: false,
+  declarations: [{ prop: "unicode-range", value: "U+10A0-10FF, U+1C90-1CBF, U+2D00-2D2F" }],
+});
+
 export const fontVariables = [
-  cormorant, manrope, jost, playfair, inter, prata, montserrat, notoSansKa, notoSerifKa,
+  cormorant, manrope, jost, playfair, inter, prata, montserrat, notoSansKa, notoSerifKa, kaCapsSans, kaCapsSerif,
 ].map((f) => f.variable).join(" ");

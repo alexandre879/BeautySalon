@@ -72,6 +72,8 @@
   --brand-radius: 0px;
   --font-display-stack: var(--f-cormorant), var(--f-noto-serif-ka), Georgia, serif;
   --font-body-stack: var(--f-manrope), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --font-display-caps-stack: var(--f-cormorant), var(--f-ka-caps-serif), Georgia, serif;
+  --font-body-caps-stack: var(--f-manrope), var(--f-ka-caps-sans), system-ui, sans-serif;
 }
 
 /* Typography presets chosen by the salon owner. Each stack ends with a
@@ -79,6 +81,8 @@
 .preset-classic {
   --font-display-stack: var(--f-cormorant), var(--f-noto-serif-ka), Georgia, serif;
   --font-body-stack: var(--f-manrope), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --font-display-caps-stack: var(--f-cormorant), var(--f-ka-caps-serif), Georgia, serif;
+  --font-body-caps-stack: var(--f-manrope), var(--f-ka-caps-sans), system-ui, sans-serif;
   --display-weight: 400;
   --display-tracking: -0.01em;
   --display-scale: 1.08;
@@ -86,6 +90,8 @@
 .preset-modern {
   --font-display-stack: var(--f-jost), var(--f-noto-sans-ka), system-ui, sans-serif;
   --font-body-stack: var(--f-jost), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --font-display-caps-stack: var(--f-jost), var(--f-ka-caps-sans), system-ui, sans-serif;
+  --font-body-caps-stack: var(--f-jost), var(--f-ka-caps-sans), system-ui, sans-serif;
   --display-weight: 400;
   --display-tracking: -0.025em;
   --display-scale: 0.92;
@@ -93,6 +99,8 @@
 .preset-editorial {
   --font-display-stack: var(--f-playfair), var(--f-noto-serif-ka), Georgia, serif;
   --font-body-stack: var(--f-inter), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --font-display-caps-stack: var(--f-playfair), var(--f-ka-caps-serif), Georgia, serif;
+  --font-body-caps-stack: var(--f-inter), var(--f-ka-caps-sans), system-ui, sans-serif;
   --display-weight: 400;
   --display-tracking: -0.02em;
   --display-scale: 0.94;
@@ -100,6 +108,8 @@
 .preset-soft {
   --font-display-stack: var(--f-prata), var(--f-noto-serif-ka), Georgia, serif;
   --font-body-stack: var(--f-montserrat), var(--f-noto-sans-ka), system-ui, sans-serif;
+  --font-display-caps-stack: var(--f-prata), var(--f-ka-caps-serif), Georgia, serif;
+  --font-body-caps-stack: var(--f-montserrat), var(--f-ka-caps-sans), system-ui, sans-serif;
   --display-weight: 400;
   --display-tracking: -0.01em;
   --display-scale: 0.9;
@@ -152,6 +162,26 @@ body {
 }
 :lang(ka) .eyebrow { text-transform: none; letter-spacing: 0.06em; font-size: 0.8rem; }
 :lang(ka) .uppercase-latin { text-transform: none; letter-spacing: 0.04em; }
+
+/* Public site in Georgian: genuine Mtavruli (ᲛᲗᲐᲕᲠᲣᲚᲘ, every letter the same height)
+   for headings, names, prices, menus, buttons and labels. Browsers do not turn
+   Georgian into Mtavruli with text-transform, so these elements switch to the
+   "caps" faces (see app/fonts.ts). Paragraphs and long quotes stay regular
+   Mkhedruli for readability; add .keep-case to opt an element out. */
+:lang(ka) .site-root .font-display:not(blockquote, .keep-case) {
+  font-family: var(--font-display-caps-stack);
+}
+:lang(ka) .site-root :is(.eyebrow, .uppercase, .uppercase-latin):not(.font-display, .keep-case) {
+  font-family: var(--font-body-caps-stack);
+  text-transform: uppercase;
+}
+:lang(ka) .site-root .font-display:not(blockquote) { letter-spacing: 0.02em; }
+:lang(ka) .site-root .eyebrow { letter-spacing: 0.1em; font-size: 0.74rem; }
+:lang(ka) .site-root .uppercase-latin { letter-spacing: 0.08em; }
+/* Mtavruli has no ascenders or descenders, so headings can sit tighter. */
+:lang(ka) .site-root .text-display-xl { line-height: 1.06; }
+:lang(ka) .site-root .text-display-lg { line-height: 1.1; }
+:lang(ka) .site-root :is(.text-display-md, .text-display-sm) { line-height: 1.16; }
 
 .rounded-brand { border-radius: var(--brand-radius); } /* legacy */
 

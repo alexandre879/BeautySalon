@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowLeft, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock, Copy, Loader2, Search, Sparkles, User,
+  ArrowLeft, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock, Copy, Loader2, Phone, Search, Sparkles, User,
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -12,6 +12,7 @@ import SmartImage from "@/components/ui/SmartImage";
 import { useSiteI18n } from "@/i18n/client";
 import { fromPrice, longDate, MONTHS, WEEKDAYS_SHORT } from "@/i18n/format";
 import { cn } from "@/lib/cn";
+import { telHref } from "@/lib/links";
 import { ApiError, publicFetch } from "@/lib/public-api";
 import type { Category, PublicAppointment, PublicService, Slot, Specialist } from "@/lib/types";
 
@@ -91,7 +92,11 @@ export default function BookingWizard({
   const chosenSpecialist = typeof employee === "number" ? specialistById.get(employee) ?? null : null;
   const assignedSpecialist = result ? specialistById.get(result.specialist.id) : null;
 
+  const shownStep = useRef(step);
   useEffect(() => {
+    // Only scroll when the step actually changes, not when the page first opens.
+    if (shownStep.current === step) return;
+    shownStep.current = step;
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [step]);
 
@@ -229,14 +234,33 @@ export default function BookingWizard({
   }
 
   const stepNames = [b.steps.service, b.steps.specialist, b.steps.time, b.steps.details, b.steps.review];
+  const priceLabel = service && service.final_price !== null
+    ? service.price_is_from
+      ? fromPrice(locale, money(service.final_price, site.booking.currency), m.common.from)
+      : money(service.final_price, site.booking.currency)
+    : "";
+  const specialistLabel = chosenSpecialist?.name ?? (employee === "any" ? b.anySpecialist : null);
   const visibleServices = bookable
     .filter((s) => !employeeFilter || s.employees.includes(employeeFilter))
     .filter((s) => !query || s.name.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div ref={topRef} className="scroll-mt-28">
+    <div ref={topRef} className={cn("scroll-mt-28", service && step < 5 && "pb-24 lg:pb-0")}>
       {step < 5 && (
-        <ol className="glass mb-8 grid grid-cols-5 gap-1 rounded-full p-1.5 md:mb-10" aria-label={fmt(b.stepOf, { n: step + 1, total: 5 })}>
+        <div className="mb-6 lg:hidden" aria-hidden>
+          <div className="flex items-baseline justify-between gap-4 text-[0.7rem] uppercase tracking-[0.16em]">
+            <span className="text-accent">{fmt(b.stepOf, { n: step + 1, total: 5 })}</span>
+            <span className="truncate text-muted">{stepNames[step]}</span>
+          </div>
+          <div className="mt-3 grid grid-cols-5 gap-1.5">
+            {stepNames.map((name, i) => (
+              <span key={name} className={cn("h-[3px] rounded-full transition-colors duration-500", i <= step ? "bg-accent" : "bg-tint-strong")} />
+            ))}
+          </div>
+        </div>
+      )}
+      {step < 5 && (
+        <ol className="glass mb-10 hidden grid-cols-5 gap-1 rounded-full p-1.5 lg:grid" aria-label={fmt(b.stepOf, { n: step + 1, total: 5 })}>
           {stepNames.map((name, i) => (
             <li key={name} aria-current={i === step ? "step" : undefined}>
               <button
@@ -251,7 +275,7 @@ export default function BookingWizard({
                 <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full text-[0.72rem] tabular-nums", i === step ? "bg-white/20" : i < step ? "bg-accent text-on-primary" : "bg-ink/[0.06]")}>
                   {i < step ? <Check className="size-3.5" aria-hidden /> : i + 1}
                 </span>
-                <span className="hidden truncate lg:inline">{name}</span>
+                <span className="truncate">{name}</span>
               </button>
             </li>
           ))}
@@ -309,12 +333,15 @@ export default function BookingWizard({
                                   <span className="block text-[1.05rem] font-medium">{s.name}</span>
                                   <span className="mt-1 flex items-center gap-1.5 text-sm text-muted"><Clock className="size-3.5" aria-hidden />{duration(s.duration_minutes)}</span>
                                 </span>
-                                <span className="shrink-0 pr-2 text-right tabular-nums">
-                                  {s.discounted && s.price && <s className="mr-2 text-sm text-faint">{money(s.price, site.booking.currency)}</s>}
-                                  {s.final_price !== null &&
-                                    (s.price_is_from
-                                      ? fromPrice(locale, money(s.final_price, site.booking.currency), m.common.from)
-                                      : money(s.final_price, site.booking.currency))}
+                                <span className="shrink-0 pr-2 text-right font-display text-[1.15rem] tabular-nums">
+                                  {s.discounted && s.price && <s className="mr-2 font-sans text-[0.8rem] text-faint">{money(s.price, site.booking.currency)}</s>}
+                                  {s.final_price !== null && (
+                                    <span className="gold-text">
+                                      {s.price_is_from
+                                        ? fromPrice(locale, money(s.final_price, site.booking.currency), m.common.from)
+                                        : money(s.final_price, site.booking.currency)}
+                                    </span>
+                                  )}
                                 </span>
                               </button>
                             </li>
@@ -330,7 +357,7 @@ export default function BookingWizard({
               {step === 1 && service && (
                 <section aria-labelledby="step-title">
                   <h2 id="step-title" className="font-display text-display-sm mb-8">{b.chooseSpecialist}</h2>
-                  <ul className="grid gap-4 sm:grid-cols-2">
+                  <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {site.booking.allow_any_specialist && service.employees.length > 1 && (
                       <li>
                         <button
@@ -558,8 +585,9 @@ export default function BookingWizard({
         </div>
 
         {step < 5 && (
-          <aside className="order-first lg:order-none" aria-label={b.review}>
+          <aside className="hidden lg:block" aria-label={b.summaryTitle}>
             <div className="glass rounded-[6px] p-6 lg:sticky lg:top-28">
+              <p className="eyebrow mb-5 text-accent">{b.summaryTitle}</p>
               {service ? (
                 <>
                   <div className="flex gap-4">
@@ -567,24 +595,22 @@ export default function BookingWizard({
                       {service.image && <SmartImage asset={service.image} alt="" sizes="64px" className="img-cover" />}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-medium leading-snug">{service.name}</p>
+                      <p className="font-display text-[1.25rem] leading-snug">{service.name}</p>
                       <p className="mt-1 text-sm text-muted">{duration(service.duration_minutes)}</p>
                     </div>
                   </div>
                   <dl className="mt-6 space-y-3 border-t border-line pt-5 text-sm">
-                    {employee !== null && (
-                      <div className="flex justify-between gap-4"><dt className="text-muted">{b.specialist}</dt><dd className="text-right">{chosenSpecialist?.name ?? b.anySpecialist}</dd></div>
+                    {specialistLabel && (
+                      <div className="flex justify-between gap-4"><dt className="text-muted">{b.specialist}</dt><dd className="text-right">{specialistLabel}</dd></div>
                     )}
                     {date && <div className="flex justify-between gap-4"><dt className="text-muted">{b.date}</dt><dd className="text-right">{longDate(locale, date)}</dd></div>}
-                    {slot && <div className="flex justify-between gap-4"><dt className="text-muted">{b.time}</dt><dd className="text-right tabular-nums">{slot.time}</dd></div>}
-                    {service.final_price !== null && (
-                      <div className="flex justify-between gap-4 border-t border-line pt-3 text-base">
-                        <dt>{b.total}</dt>
+                    {slot && <div className="flex justify-between gap-4"><dt className="text-muted">{b.time}</dt><dd className="text-right tabular-nums">{slot.time}–{slot.end_time}</dd></div>}
+                    {priceLabel && (
+                      <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
+                        <dt className="text-base">{b.total}</dt>
                         <dd className="tabular-nums">
                           {service.discounted && service.price && <s className="mr-2 text-sm text-faint">{money(service.price, site.booking.currency)}</s>}
-                          {service.price_is_from
-                            ? fromPrice(locale, money(service.final_price, site.booking.currency), m.common.from)
-                            : money(service.final_price, site.booking.currency)}
+                          <span className="gold-text font-display text-[1.5rem]">{priceLabel}</span>
                         </dd>
                       </div>
                     )}
@@ -596,12 +622,48 @@ export default function BookingWizard({
                   )}
                 </>
               ) : (
-                <p className="text-sm leading-relaxed text-muted">{site.booking.note || b.intro}</p>
+                <p className="text-sm leading-relaxed text-muted">{b.summaryEmpty}</p>
+              )}
+              {(site.booking.cancellation_policy || site.contact.phone) && (
+                <div className="mt-6 space-y-4 border-t border-line pt-5 text-[0.82rem] leading-relaxed">
+                  {site.booking.cancellation_policy && (
+                    <div>
+                      <p className="font-medium">{b.policyTitle}</p>
+                      <p className="mt-1 line-clamp-3 text-muted">{site.booking.cancellation_policy}</p>
+                    </div>
+                  )}
+                  {site.contact.phone && (
+                    <a href={telHref(site.contact.phone)} className="flex items-center gap-2 text-muted transition-colors hover:text-accent">
+                      <Phone className="size-3.5 shrink-0" aria-hidden />
+                      <span>{b.questions}: <span className="text-ink">{site.contact.phone}</span></span>
+                    </a>
+                  )}
+                </div>
               )}
             </div>
           </aside>
         )}
       </div>
+
+      {/* Phones: compact summary pinned to the bottom so the step itself comes first. */}
+      {service && step < 5 && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas/90 px-4 pt-3 backdrop-blur-xl lg:hidden" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 12px)" }}>
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            {step > 0 && (
+              <button type="button" onClick={() => setStep((step - 1) as Step)} className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line transition-colors hover:border-accent hover:text-accent" aria-label={m.common.back}>
+                <ArrowLeft className="size-4" aria-hidden />
+              </button>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[0.92rem] font-medium">{service.name}</p>
+              <p className="truncate text-[0.76rem] text-muted">
+                {[specialistLabel, date && longDate(locale, date), slot?.time].filter(Boolean).join(" · ") || duration(service.duration_minutes)}
+              </p>
+            </div>
+            {priceLabel && <p className="gold-text font-display shrink-0 text-[1.3rem] tabular-nums">{priceLabel}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

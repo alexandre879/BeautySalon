@@ -76,6 +76,7 @@ services:
       - "${HTTPS_PORT:-443}:443"
     environment:
       ACME_EMAIL: ${ACME_EMAIL:-admin@example.com}
+      PLATFORM_HOSTS: ${PLATFORM_HOSTS:-app.invalid}
     volumes:
       - ./deploy/${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
       - media:/srv/media:ro

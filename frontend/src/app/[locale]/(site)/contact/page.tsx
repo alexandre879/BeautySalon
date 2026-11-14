@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { ContactDetails, FaqList, MapEmbed } from "@/components/site/HomeSections";
-import { container, PageHero } from "@/components/site/primitives";
+import { container, PageHero, SectionHeading } from "@/components/site/primitives";
 import Reveal from "@/components/site/Reveal";
 import type { Locale } from "@/i18n/config";
 import { getSiteMessages } from "@/i18n/server";
@@ -33,7 +33,7 @@ export default async function ContactPage({ params }: Params) {
       {faq && faq.faq.length > 0 && (
         <section className="border-t border-line py-20 md:py-28">
           <div className={cn(container, "grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24")}>
-            <h2 className="font-display text-display-md">FAQ</h2>
+            <SectionHeading eyebrow={site.brand.name} title={m.contact.faqTitle} className="lg:sticky lg:top-32 lg:self-start" />
             <FaqList items={faq.faq} />
           </div>
         </section>

@@ -86,6 +86,8 @@ const site: SiteMessages = {
     duration: "Длительность",
     price: "Стоимость",
     results: "Работы",
+    performedBy: "Выполняет",
+    aboutTreatment: "О процедуре",
   },
   specialists: {
     title: "Наши мастера",
@@ -119,6 +121,7 @@ const site: SiteMessages = {
     ongoing: "Постоянное предложение",
   },
   contact: {
+    faqTitle: "Частые вопросы",
     title: "Контакты",
     intro: "Будем рады видеть вас.",
     address: "Адрес",
@@ -193,6 +196,9 @@ const site: SiteMessages = {
     saveLink: "Сохраните ссылку для управления записью:",
     copied: "Ссылка скопирована",
     copyLink: "Скопировать ссылку",
+    summaryTitle: "Ваша запись",
+    summaryEmpty: "Выберите услугу, чтобы начать, — ваш выбор появится здесь.",
+    questions: "Есть вопросы? Позвоните нам",
   },
   manage: {
     title: "Ваша запись",

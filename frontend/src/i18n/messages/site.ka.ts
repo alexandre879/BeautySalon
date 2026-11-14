@@ -86,6 +86,8 @@ const site: SiteMessages = {
     duration: "ხანგრძლივობა",
     price: "ფასი",
     results: "ნამუშევრები",
+    performedBy: "ასრულებს",
+    aboutTreatment: "პროცედურის შესახებ",
   },
   specialists: {
     title: "ჩვენი სპეციალისტები",
@@ -119,6 +121,7 @@ const site: SiteMessages = {
     ongoing: "მუდმივი შეთავაზება",
   },
   contact: {
+    faqTitle: "ხშირად დასმული კითხვები",
     title: "კონტაქტი",
     intro: "მოხარულები ვიქნებით თქვენი სტუმრობით.",
     address: "მისამართი",
@@ -193,6 +196,9 @@ const site: SiteMessages = {
     saveLink: "შეინახეთ ეს ბმული ჯავშნის სამართავად:",
     copied: "ბმული დაკოპირდა",
     copyLink: "ბმულის კოპირება",
+    summaryTitle: "თქვენი ვიზიტი",
+    summaryEmpty: "დასაწყებად აირჩიეთ სერვისი — თქვენი არჩევანი აქ გამოჩნდება.",
+    questions: "კითხვები გაქვთ? დაგვირეკეთ",
   },
   manage: {
     title: "თქვენი ჯავშანი",

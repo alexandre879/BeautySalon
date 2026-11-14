@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 
 import GalleryGrid from "@/components/site/GalleryGrid";
 import { InstagramIcon } from "@/components/site/SocialIcons";
-import { ButtonLink, container, Paragraphs } from "@/components/site/primitives";
+import { ButtonLink, container, Paragraphs, SectionHeading } from "@/components/site/primitives";
 import Reveal from "@/components/site/Reveal";
 import ServiceRow from "@/components/site/ServiceRow";
 import SmartImage from "@/components/ui/SmartImage";
@@ -71,13 +71,13 @@ export default async function SpecialistPage({ params }: Params) {
           {s.schedule && (
             <div className="glass mt-10 rounded-[6px] p-6">
               <h2 className="eyebrow mb-4 text-muted">{m.specialists.schedule}</h2>
-              <dl className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm sm:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-2 text-sm sm:grid-cols-2 xl:grid-cols-3">
                 {days.map((name, i) => {
                   const windows = s.schedule?.[String(i)] ?? [];
                   return (
                     <div key={name} className={cn("flex justify-between gap-3", !windows.length && "text-faint")}>
                       <dt>{name}</dt>
-                      <dd className="tabular-nums">{windows.length ? windows.map((w) => `${w.start}–${w.end}`).join(", ") : m.specialists.dayOff}</dd>
+                      <dd className="whitespace-nowrap tabular-nums">{windows.length ? windows.map((w) => `${w.start}–${w.end}`).join(", ") : m.specialists.dayOff}</dd>
                     </div>
                   );
                 })}
@@ -96,7 +96,7 @@ export default async function SpecialistPage({ params }: Params) {
           </div>
           {services.length > 0 && (
             <section className="mt-16">
-              <h2 className="font-display text-display-sm mb-2">{m.specialists.services}</h2>
+              <h2 className="mb-5 text-[0.66rem] uppercase tracking-[0.22em] text-muted">{m.specialists.services}</h2>
               <ul className="border-t border-line">
                 {services.map((svc) => <ServiceRow key={svc.id} service={svc} locale={loc} m={m} currency={site.booking.currency} bookingEnabled={site.booking.enabled} />)}
               </ul>
@@ -107,7 +107,7 @@ export default async function SpecialistPage({ params }: Params) {
       {gallery.length > 0 && (
         <section className="py-20 md:py-28">
           <div className={container}>
-            <h2 className="font-display text-display-md mb-12">{m.specialists.portfolio}</h2>
+            <SectionHeading eyebrow={s.name} title={m.specialists.portfolio} className="mb-12" />
             <GalleryGrid images={gallery} />
           </div>
         </section>
